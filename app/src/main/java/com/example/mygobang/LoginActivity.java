@@ -1,14 +1,15 @@
 package com.example.mygobang;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
+import android.view.animation.AnimationUtils;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Button;
 import android.widget.Toast;
-import android.content.Intent;
-import android.view.animation.AnimationUtils;
 
+import androidx.appcompat.app.AppCompatActivity;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -23,26 +24,54 @@ public class LoginActivity extends AppCompatActivity {
         TextView txtToRegister = findViewById(R.id.txtToRegister);
 
         btnLogin.setOnClickListener(v -> {
-            v.startAnimation(AnimationUtils.loadAnimation(this, R.anim.button_click));
 
-            if (etEmail.getText().toString().isEmpty()) {
+            // Animasi klik
+            v.startAnimation(
+                    AnimationUtils.loadAnimation(
+                            this,
+                            R.anim.button_click
+                    )
+            );
+
+            String email = etEmail.getText().toString().trim();
+            String password = etPassword.getText().toString().trim();
+
+            // Validasi
+            if (email.isEmpty()) {
                 etEmail.setError("Email wajib diisi");
                 return;
             }
 
-            if (etPassword.getText().toString().isEmpty()) {
+            if (password.isEmpty()) {
                 etPassword.setError("Password wajib diisi");
                 return;
             }
 
-            Toast.makeText(this, "Login berhasil", Toast.LENGTH_SHORT).show();
+            // Simpan session SEBELUM pindah halaman
+            SharedPreferences sp =
+                    getSharedPreferences("session", MODE_PRIVATE);
 
-            startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
+            sp.edit()
+                    .putBoolean("isLogin", true)
+                    .putString("username", email) // dipakai di Profil
+                    .apply();
+
+            Toast.makeText(this,
+                    "Login berhasil",
+                    Toast.LENGTH_SHORT).show();
+
+            startActivity(
+                    new Intent(this, DashboardActivity.class)
+            );
             finish();
+        });
 
-            txtToRegister.setOnClickListener(v ->
-                startActivity(new Intent(this, RegisterActivity.class))
+        txtToRegister.setOnClickListener(v ->
+                startActivity(
+                        new Intent(this, RegisterActivity.class)
+                )
         );
-
     }
 }
+
+
